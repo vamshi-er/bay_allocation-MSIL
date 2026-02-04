@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Service Bay System</title>
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #F4F7FB;
+}
+header {
+  background-color: #003A8F;
+  color: white;
+  padding: 15px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+.container { padding: 20px; }
+.controls {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+input, select, button {
+  padding: 8px;
+  margin: 5px;
+  font-size: 14px;
+}
+button {
+  background-color: #003A8F;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+#bays {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+.bay {
+  height: 140px;
+  border-radius: 15px;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+  padding-top: 15px;
+}
+.free { background-color: #2E8B57; }
+.occupied { background-color: #E31E24; }
+.bay button {
+  background: white;
+  color: black;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<header>MARUTI SUZUKI – SERVICE BAY MONITOR</header>
+
+<div class="container">
+
+<div class="controls">
+<h3>Add Car</h3>
+<input id="plate" oninput="formatPlate(this)">
+<button onclick="addCar()">Add</button>
+</div>
+
+<div class="controls">
+<h3>Allocate Car to Bay</h3>
+<select id="carSelect"></select>
+<select id="baySelect"></select>
+<button onclick="allocate()">Allocate</button>
+</div>
+
+<h3>Bays</h3>
+<div id="bays"></div>
+
+</div>
+
+<script>
+function formatPlate(input) {
+  input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+async function loadState(){
+  let r = await fetch("/state");
+  let d = await r.json();
+
+  let cs = document.getElementById("carSelect");
+  cs.innerHTML = "";
+
+  // ONLY job_queue controls Allocate list
+  d.cars.job_queue.forEach(c => {
+    cs.innerHTML += `<option value="${c}">${c}</option>`;
+  });
+
+  let bs = document.getElementById("baySelect");
+  bs.innerHTML = "";
+  for(let b in d.bays){
+    if(d.bays[b] === null){
+      bs.innerHTML += `<option value="${b}">Bay ${b}</option>`;
+    }
+  }
+
+  let div = document.getElementById("bays");
+  div.innerHTML = "";
+  for(let b in d.bays){
+    let plate = d.bays[b];
+    let cls = plate ? "occupied" : "free";
+    div.innerHTML += `
+      <div class="bay ${cls}">
+        Bay ${b}<br><br>
+        ${plate ? plate : "AVAILABLE"}<br>
+        ${plate ? `<button onclick="freeBay('${b}')">Remove</button>` : ""}
+      </div>`;
+  }
+}
+
+async function addCar(){
+  let p = document.getElementById("plate").value;
+  if(!p) return;
+
+  await fetch("/add_car",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({plate:p})
+  });
+
+  document.getElementById("plate").value="";
+  loadState();
+}
+
+async function allocate(){
+  let car = document.getElementById("carSelect").value;
+  let bay = document.getElementById("baySelect").value;
+  if(!car || !bay) return;
+
+  await fetch("/allocate",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({bay:bay, plate:car})
+  });
+  loadState();
+}
+
+async function freeBay(b){
+  await fetch("/free_bay",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({bay:b})
+  });
+  loadState();
+}
+
+setInterval(loadState,1000);
+loadState();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+    "available_cars": [
+        "HR12TT0001",
+        "HR12ER0002"
+    ],
+    "job_queue": [],
+    "1": {
+        "total_in": 2,
+        "total_out": 2,
+        "history": [
+            {
+                "type": "IN",
+                "plate": "HR12TT0001"
+            },
+            {
+                "type": "OUT",
+                "plate": "HR12TT0001"
+            },
+            {
+                "type": "IN",
+                "plate": "HR12ER0002"
+            },
+            {
+                "type": "OUT",
+                "plate": "HR12ER0002"
+            }
+        ]
+    },
+    "2": {
+        "total_in": 1,
+        "total_out": 1,
+        "history": [
+            {
+                "type": "IN",
+                "plate": "HR12TT0001"
+            },
+            {
+                "type": "OUT",
+                "plate": "HR12TT0001"
+            }
+        ]
+    },
+    "3": {
+        "total_in": 0,
+        "total_out": 0,
+        "history": []
+    },
+    "4": {
+        "total_in": 0,
+        "total_out": 0,
+        "history": []
+    },
+    "5": {
+        "total_in": 0,
+        "total_out": 0,
+        "history": []
+    },
+    "6": {
+        "total_in": 0,
+        "total_out": 0,
+        "history": []
+    },
+    "7": {
+        "total_in": 0,
+        "total_out": 0,
+        "history": []
+    }
+}
